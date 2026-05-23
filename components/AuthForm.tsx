@@ -67,17 +67,27 @@ export default function AuthForm({ mode }: AuthFormProps) {
     setLoading(true);
     setMessage("");
 
-    const origin = window.location.origin;
+    try {
+      const origin = window.location.origin;
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${origin}/auth/callback`,
-      },
-    });
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${origin}/auth/callback`,
+        },
+      });
 
-    if (error) {
-      setMessage(error.message);
+      if (error) {
+        setMessage(error.message);
+        setLoading(false);
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        setMessage(error.message);
+      } else {
+        setMessage("OAuth login failed.");
+      }
+
       setLoading(false);
     }
   }
